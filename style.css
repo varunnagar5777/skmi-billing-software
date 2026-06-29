@@ -1,0 +1,260 @@
+/* 🔷 RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* 🔷 BODY */
+body {
+    margin: 0;
+    font-family: Arial, 'Segoe UI', sans-serif;
+    background: #f2f2f2;
+    color: #333;
+    overflow-x: hidden;
+}
+
+/* 🔷 FIXED HEADER */
+.header {
+    background: #7d5e80;
+    color: white;
+    padding: 15px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+
+    z-index: 99999;
+}
+
+/* 🔷 MAIN LAYOUT */
+.container {
+    padding: 95px 30px 30px;
+}
+
+/* 🔷 CUSTOMER DETAILS */
+.section p {
+    margin: 3px 0;
+    font-size: 14px;
+}
+
+/* 🔷 TITLE */
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #2c3e50;
+}
+
+/* 🔷 SECTION CARD */
+.section {
+    background: #fff;
+    padding: 18px;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+}
+
+/* 🔷 FULL WIDTH SECTIONS */
+.section.full {
+    grid-column: span 2;
+}
+
+/* 🔷 HEADINGS */
+.section h3 {
+    margin-bottom: 10px;
+    color: #007bff;
+}
+
+/* 🔷 INPUTS */
+input,
+select {
+    width: 100%;
+    padding: 10px;
+    margin: 6px 0;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+/* 🔷 INPUT FOCUS */
+input:focus,
+select:focus {
+    border-color: #007bff;
+    outline: none;
+}
+
+/* 🔷 STOCK TEXT */
+#stockDisplay {
+    font-size: 13px;
+    color: green;
+    margin-bottom: 5px;
+}
+
+/* 🔷 BUTTON */
+button {
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    background: #007bff;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    width: 100%;
+}
+
+button:hover {
+    background: #0056b3;
+}
+
+/* 🔷 BUTTON GROUP */
+.button-group {
+    display: flex;
+    gap: 10px;
+}
+
+.button-group button {
+    flex: 1;
+}
+
+/* 🔷 TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+th {
+    background: #007bff;
+    color: white;
+    padding: 10px;
+}
+
+td {
+    padding: 10px;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+}
+
+/* 🔷 ACTION BUTTONS */
+td button {
+    padding: 5px 7px;
+    font-size: 12px;
+    margin: 2px;
+}
+
+/* 🔷 GRAND TOTAL */
+#grandTotal {
+    text-align: right;
+    font-size: 20px;
+    font-weight: bold;
+    color: #28a745;
+    margin-top: 10px;
+}
+
+/* 🔷 INVOICE BOX */
+#invoice {
+    background: #fafafa;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+/* 🔷 POPUP BACKGROUND */
+.popup {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+
+    background: rgba(0,0,0,0.6);
+
+    justify-content: center;
+    align-items: center;
+
+    z-index: 999999;
+}
+
+/* 🔷 POPUP BOX */
+.popup-content {
+    background: white;
+    padding: 20px;
+    width: 320px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+/* 🔷 SALES GRAPH */
+.sales-graph {
+    margin-top: 35px;
+    background: white;
+    padding: 18px;
+    border-radius: 14px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    max-height: 300px;
+    overflow: hidden;
+}
+
+.sales-graph canvas {
+    max-height: 190px !important;
+}
+
+.graph-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.graph-header h2 {
+    margin: 0;
+    color: #333;
+}
+
+.graph-header select {
+    max-width: 220px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    outline: none;
+}
+
+/* 🔷 RESPONSIVE */
+@media (max-width: 768px) {
+    .container {
+        padding: 90px 15px 20px;
+        grid-template-columns: 1fr;
+    }
+
+    .section.full {
+        grid-column: span 1;
+    }
+
+    .header {
+        padding: 12px 15px;
+    }
+
+    .graph-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .graph-header select {
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .sales-graph {
+        max-height: 280px;
+    }
+
+    .sales-graph canvas {
+        max-height: 170px !important;
+    }
+}

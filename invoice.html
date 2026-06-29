@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Invoice</title>
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: #f2f2f2;
+            font-family: Arial, sans-serif;
+        }
+
+        .no-print {
+            text-align: center;
+            padding: 10px;
+            background: #f2f2f2;
+        }
+
+        .no-print button {
+            margin: 6px;
+            padding: 10px 14px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .sheet {
+            width: 210mm;
+            height: 297mm;
+            margin: 10px auto;
+            background: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 8px rgba(0,0,0,0.15);
+        }
+
+       .sheet-inner {
+       position: absolute;
+        top: 0;
+        left: 0;
+        transform-origin: top left;
+        }
+
+        .invoice-root {
+            width: 190mm;
+            padding: 0mm 10mm 10mm 10mm;
+            color: #000;
+            font-size: 11px;
+            line-height: 1.2;
+        }
+
+        .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        border-bottom: 1px solid #000;
+        padding-top: 0;
+        padding-bottom: 4px;
+        margin-top: 55px;
+        margin-bottom: 4px;
+        }
+
+       .header-left h2 {
+        margin: 0;
+        font-size: 30px;
+        line-height: 1.05;
+        color: #7d5e80;
+        }
+        .header-left p {
+        margin: 1px 0;
+        font-size: 18px;
+        line-height: 1.1;
+        color: #413244;
+        }
+        .header-left p {
+            margin: 2px 0;
+            font-size: 13px;
+        }
+
+        .header-right img {
+            width: 65px;
+            height: auto;
+        }
+
+        .info {
+            display: flex;
+            justify-content: space-between;
+            margin: 6px 0;
+            font-size: 11px;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #000;
+            margin: 6px 0;
+        }
+
+        .details-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 8px 0;
+        }
+       .header-left h3{
+            margin-top: 1px;
+            color:#7d5e80
+            
+        }
+
+        .details-col {
+            width: 33%;
+            font-size: 11px;
+        }
+
+        .details-col.center {
+            text-align: center;
+        }
+
+        .details-col.right-align {
+            text-align: right;
+        }
+
+        .details-col p {
+            margin: 2px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        th, td {
+            border: 1px solid #000;
+            padding: 4px;
+            text-align: center;
+            font-size: 10px;
+            vertical-align: middle;
+            word-break: break-word;
+           
+        }
+        th{
+             background-color: #987d9b;
+        }
+        
+
+        .extra-block {
+            margin-top: 10px;
+        }
+
+        .extra-block h4,
+        .terms-box h4 {
+            margin: 0 0 6px 0;
+            font-size: 12px;
+        }
+
+        .totals-wrap {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 14px;
+            margin-top: 10px;
+        }
+
+        .terms-box {
+            width: 52%;
+            font-size: 10px;
+        }
+
+        .terms-box p {
+            margin: 3px 0;
+        }
+
+        .right {
+            width: 44%;
+            text-align: right;
+            font-size: 10px;
+        }
+
+        .right p {
+            margin: 3px 0;
+        }
+
+        .right h2 {
+            margin: 8px 0 6px 0;
+            font-size: 16px;
+        }
+
+        .signatory {
+            margin-top: 12px;
+            text-align: right;
+        }
+
+        .signatory img {
+            width: 80px;
+            height: auto;
+        }
+
+        .footer-note {
+            margin-top: 10px;
+            text-align: center;
+            font-size: 10px;
+        }
+
+        @media print {
+            html, body {
+                background: white;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .sheet {
+                margin: 0;
+                box-shadow: none;
+            }
+        }
+        .divider {
+    border: none;
+    border-top: 5px solid #987d9b;
+    margin: 8px 0;
+}
+
+.divider-light {
+    border: none;
+    border-top: 2px dashed #999;
+    margin: 6px 0;
+}
+
+.section-box {
+    padding: 6px 0;
+}
+    </style>
+</head>
+<body>
+
+<div class="no-print">
+    <button onclick="fitInvoice(); window.print();">🖨️ Print</button>
+    <button onclick="window.history.back()">⬅ Back</button>
+</div>
+
+<div class="sheet" id="sheet">
+    <div class="sheet-inner" id="sheetInner">
+        <div class="invoice-root" id="invoice"></div>
+    </div>
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("invoiceData"));
+
+if (!data) {
+    document.getElementById("invoice").innerHTML = "<h2>No Invoice Found</h2>";
+} else {
+    let extraHTML = "";
+
+    if (data.extraChargesList && data.extraChargesList.length > 0) {
+        extraHTML = `
+        <div class="extra-block">
+            <h4>Extra Charges</h4>
+            <table>
+                <tr>
+                    <th>Reason</th>
+                    <th>Amount</th>
+                </tr>
+        `;
+
+        data.extraChargesList.forEach(e => {
+            extraHTML += `
+            <tr>
+                <td>${e.name || "-"}</td>
+                <td>₹${Number(e.amount || 0).toFixed(2)}</td>
+            </tr>`;
+        });
+
+        extraHTML += `</table></div>`;
+    }
+
+    let html = `
+    <div class="header">
+        <div class="header-left">
+            <h2>SHRI KRISHNA MARBLE IMPRESSION</h2>
+            <h3>WHERE QUALITY MEETS PERFECTION</h3>
+            <p><strong>GST No:</strong>  09AQBPH7095K1ZE</p>
+            <p>H.NO-2, VILL. AFZALPUR, NEW LIFE HOSPITAL, Ghaziabad, Uttar Pradesh, 201003</p>
+            <p>Phone: 9971409767</p>
+        </div>
+        <div class="header-right">
+            <img src="stamp.png" alt="Logo">
+        </div>
+    </div>
+
+    <div class="info">
+        <div>
+            <p><strong>Invoice No:</strong> ${data.invoiceNo || "-"}</p>
+            <p><strong>Date:</strong> ${data.date || "-"}</p>
+        </div>
+        <div style="text-align:right;">
+            <p><strong>Payment Mode:</strong> ${data.paymentMode || "-"}</p>
+        </div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="details-row">
+        <div class="details-col">
+            <p><strong>Customer Details</strong></p>
+            <p>Name: ${data.name || "-"}</p>
+            <p>Phone: ${data.phone || "-"}</p>
+        </div>
+
+        <div class="details-col center">
+            <p><strong>Shipment Details</strong></p>
+            <p>${data.address || "-"}</p>
+        </div>
+
+        <div class="details-col right-align">
+            <p><strong>Transport Details</strong></p>
+            <p>Mode: ${data.transport || "-"}</p>
+            <p>Vehicle: ${data.vehicle || "-"}</p>
+            <p>Driver: ${data.driver || "-"}</p>
+        </div>
+    </div>
+    <hr class="divider-light">
+
+   <hr class="divider">
+
+    <table>
+        <tr>
+            <th>S.No.</th>
+            <th>Item</th>
+            <th>HSN</th>
+            <th>UOM</th>
+            <th>Size</th>
+            <th>Weight</th>
+            <th>Price</th>
+            <th>Qty</th>
+            <th>GST</th>
+            <th>Total</th>
+        </tr>
+    `;
+
+    (data.items || []).forEach((i, index) => {
+        html += `
+        <tr>
+            <td>${index + 1}</td>
+            <td>${i.name || "-"}</td>
+            <td>${i.hsn || "-"}</td>
+            <td>${i.uom || "-"}</td>
+            <td>${i.size || "-"}</td>
+            <td>${i.weight || "-"}</td>
+            <td>₹${Number(i.price || 0).toFixed(2)}</td>
+            <td>${i.qty || 0}</td>
+            <td>${i.gst || 0}%</td>
+            <td>₹${Number(i.total || 0).toFixed(2)}</td>
+        </tr>`;
+    });
+
+    html += `
+    </table>
+
+    ${extraHTML}
+    <hr class="divider">
+    <div class="totals-wrap">
+        <div class="terms-box">
+            <h4>Terms & Conditions</h4>
+            <p>1. Goods once sold will not be taken back.</p>
+            <p>2. Payment should be made within agreed time.</p>
+            <p>3. Transport risk is buyer's responsibility.</p>
+            <p>4. Subject to local jurisdiction.</p>
+        </div>
+
+        <div class="right">
+            <p><strong>Subtotal:</strong> ₹${Number(data.subtotal || 0).toFixed(2)}</p>
+            <hr class="divider-light">
+            <p><strong>CGST:</strong> ₹${Number(data.cgst || 0).toFixed(2)}</p>
+            <p><strong>SGST:</strong> ₹${Number(data.sgst || 0).toFixed(2)}</p>
+            <p><strong>Total GST:</strong> ₹${Number(data.totalGST || 0).toFixed(2)}</p>
+            <p><strong>Discount:</strong> ₹${Number(data.discount || 0).toFixed(2)}</p>
+            <p><strong>Extra Charges Total:</strong> ₹${Number(data.extra || 0).toFixed(2)}</p>
+            <p><strong>Round Off:</strong> ₹${Number(data.roundOff || 0).toFixed(2)}</p>
+
+            <h2><strong>Grand Total: ₹${Number(data.finalTotal || 0).toFixed(2)}</strong></h2>
+
+            <p><strong>Status:</strong> ${data.paymentStatus || "-"}</p>
+            <p><strong>Mode:</strong> ${data.paymentMode || "-"}</p>
+            <p><strong>Paid:</strong> ₹${Number(data.paidAmount || 0).toFixed(2)}</p>
+            <p><strong>Balance:</strong> ₹${Number(data.balance || 0).toFixed(2)}</p>
+            <hr class="divider-light">
+            <div class="signatory">
+                <img src="stamp.png" alt="Authorized Signatory"><br>
+                <strong>Authorized Signatory</strong>
+            </div>
+        </div>
+    </div>
+<hr class="divider">
+    <div class="footer-note">
+        <h3>HAVE A GREAT DEAL WITH YOU<h3>
+    </div>
+    `;
+
+    document.getElementById("invoice").innerHTML = html;
+
+    setTimeout(fitInvoice, 50);
+}
+
+function fitInvoice() {
+    const sheet = document.getElementById("sheet");
+    const inner = document.getElementById("sheetInner");
+    const invoice = document.getElementById("invoice");
+
+    if (!sheet || !inner || !invoice) return;
+
+    inner.style.transform = "scale(1)";
+    inner.style.left = "0px";
+    inner.style.top = "0px";
+
+    const availableWidth = sheet.clientWidth;
+    const availableHeight = sheet.clientHeight;
+
+    const contentWidth = inner.scrollWidth;
+    const contentHeight = inner.scrollHeight;
+
+    const scaleX = availableWidth / contentWidth;
+    const scaleY = availableHeight / contentHeight;
+
+    let scale = Math.min(scaleX, scaleY);
+
+    if (scale > 1.18) scale = 1.18;
+
+    inner.style.transform = `scale(${scale})`;
+
+    const finalWidth = contentWidth * scale;
+
+    inner.style.left = ((availableWidth - finalWidth) / 2) + "px";
+
+    // keep invoice near top instead of vertically centering it
+    inner.style.top = "4mm";
+}
+const activeBusiness =
+JSON.parse(localStorage.getItem("activeBusiness")) || {};
+
+window.addEventListener("resize", fitInvoice);
+</script>
+
+</body>
+</html>

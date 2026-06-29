@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Purchase Bills - SKMI Billing</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Arial, sans-serif; background: #f2f2f2; color: #333; }
+        .page-wrap { max-width: 1150px; margin: 20px auto; background: white; padding: 22px; border-radius: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ddd; padding-bottom: 15px; margin-bottom: 20px; }
+        .top-bar h2 { margin: 0; color: #7d5e80; }
+        .top-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+        button { border: none; padding: 10px 14px; border-radius: 8px; background: #7d5e80; color: white; cursor: pointer; font-weight: bold; }
+        button:hover { background: #634866; }
+        .delete-btn { background: #dc3545; }
+        .section { background: #fafafa; padding: 18px; border-radius: 12px; margin-bottom: 20px; }
+        .section-title { font-weight: bold; color: #413244; margin-bottom: 12px; font-size: 18px; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; background: white; min-width: 900px; }
+        th { background: #7d5e80; color: white; }
+        th, td { padding: 11px; border-bottom: 1px solid #ddd; text-align: left; font-size: 14px; }
+        .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 15px; }
+        .summary-box { background: white; padding: 14px; border-radius: 10px; border: 1px solid #ddd; }
+        .summary-box h3 { margin: 0; color: #7d5e80; }
+        .hidden { display: none; }
+        .document-upload-box { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+        .document-list { margin-top: 15px; display: grid; gap: 10px; }
+        .document-search { margin-top: 12px; width: 100%; padding: 11px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; background: white; }
+        .document-card { background: white; border: 1px solid #ddd; border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .document-card span { font-weight: bold; color: #413244; word-break: break-word; }
+        .document-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        @media(max-width: 700px) {
+            .page-wrap { margin: 0; border-radius: 0; }
+            .top-bar { flex-direction: column; align-items: flex-start; gap: 12px; }
+            .top-buttons, button { width: 100%; }
+            .summary { grid-template-columns: 1fr; }
+            .document-upload-box { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="page-wrap">
+    <div class="top-bar">
+        <h2>📋 Saved Purchase Bills</h2>
+        <div class="top-buttons">
+            <button onclick="window.location.href='purchase.html'">➕ New Purchase</button>
+            <button onclick="window.location.href='products.html'">📦 Products</button>
+            <button onclick="window.location.href='home.html'">🏠 Home</button>
+        </div>
+    </div>
+
+    <div class="section">
+        <p class="section-title">All Purchase Bills</p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Bill No</th>
+                        <th>Supplier</th>
+                        <th>Phone</th>
+                        <th>Items</th>
+                        <th>Subtotal</th>
+                        <th>GST</th>
+                        <th>Total</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="billsTable"></tbody>
+            </table>
+        </div>
+
+        <div class="summary">
+            <div class="summary-box"><h3 id="billCount">0</h3><p>Total Bills</p></div>
+            <div class="summary-box"><h3 id="itemCount">0</h3><p>Total Items</p></div>
+            <div class="summary-box"><h3 id="gstTotal">₹0</h3><p>Total GST</p></div>
+            <div class="summary-box"><h3 id="grandTotal">₹0</h3><p>Total Purchase</p></div>
+        </div>
+    </div>
+
+
+    <div class="section">
+        <p class="section-title">Bill Documents</p>
+        <div class="document-upload-box">
+            <input type="file" id="billDocumentUpload" accept="image/*,.pdf" multiple>
+            <button onclick="saveBillDocuments()">💾 Save Files</button>
+        </div>
+        <input type="text" id="billDocumentSearch" class="document-search" placeholder="Search bill documents..." oninput="displayBillDocuments()">
+        <div id="billDocumentsList" class="document-list"></div>
+    </div>
+
+    <div class="section hidden" id="detailsBox">
+        <p class="section-title" id="detailsTitle">Bill Items</p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Qty</th>
+                        <th>Purchase Price</th>
+                        <th>Selling Price</th>
+                        <th>GST</th>
+                        <th>Total</th>
+                        <th>Save Mode</th>
+                    </tr>
+                </thead>
+                <tbody id="itemsTable"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    let purchaseBills = JSON.parse(localStorage.getItem("purchaseBills")) || [];
+    let billDocuments = JSON.parse(localStorage.getItem("billDocuments")) || [];
+
+    window.onload = function () {
+        displayBills();
+        displayBillDocuments();
+    };
+
+    function displayBills() {
+        const table = document.getElementById("billsTable");
+        table.innerHTML = "";
+
+        let totalItems = 0;
+        let totalGst = 0;
+        let totalPurchase = 0;
+
+        if (purchaseBills.length === 0) {
+            table.innerHTML = `<tr><td colspan="9">No purchase bills saved yet.</td></tr>`;
+        }
+
+        purchaseBills.forEach((bill, index) => {
+            const itemsLength = bill.items ? bill.items.length : 0;
+            totalItems += itemsLength;
+            totalGst += Number(bill.gstTotal || 0);
+            totalPurchase += Number(bill.grandTotal || 0);
+
+            table.innerHTML += `
+                <tr>
+                    <td>${bill.purchaseDate || "-"}</td>
+                    <td>${bill.billNo || "-"}</td>
+                    <td>${bill.supplierName || "-"}</td>
+                    <td>${bill.supplierPhone || "-"}</td>
+                    <td>${itemsLength}</td>
+                    <td>₹${Number(bill.subtotal || 0).toFixed(2)}</td>
+                    <td>₹${Number(bill.gstTotal || 0).toFixed(2)}</td>
+                    <td>₹${Number(bill.grandTotal || 0).toFixed(2)}</td>
+                    <td>
+                        <button onclick="viewBill(${index})">View</button>
+                        <button class="delete-btn" onclick="deleteBill(${index})">Delete</button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        document.getElementById("billCount").innerText = purchaseBills.length;
+        document.getElementById("itemCount").innerText = totalItems;
+        document.getElementById("gstTotal").innerText = "₹" + totalGst.toFixed(2);
+        document.getElementById("grandTotal").innerText = "₹" + totalPurchase.toFixed(2);
+    }
+
+
+
+    function saveBillDocuments() {
+        const input = document.getElementById("billDocumentUpload");
+        const files = Array.from(input.files || []);
+
+        if (files.length === 0) {
+            alert("Please select at least one bill file.");
+            return;
+        }
+
+        let loaded = 0;
+
+        files.forEach(file => {
+            const reader = new FileReader();
+
+            reader.onload = function (event) {
+                billDocuments.push({
+                    id: Date.now() + Math.random().toString(16).slice(2),
+                    name: file.name,
+                    type: file.type || "application/octet-stream",
+                    size: file.size,
+                    dataUrl: event.target.result,
+                    uploadedAt: new Date().toISOString()
+                });
+
+                loaded++;
+
+                if (loaded === files.length) {
+                    localStorage.setItem("billDocuments", JSON.stringify(billDocuments));
+                    input.value = "";
+                    displayBillDocuments();
+                    alert("Bill file saved successfully.");
+                }
+            };
+
+            reader.onerror = function () {
+                alert("Could not save " + file.name + ". Please try again.");
+            };
+
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function displayBillDocuments() {
+        const list = document.getElementById("billDocumentsList");
+        if (!list) return;
+
+        const searchInput = document.getElementById("billDocumentSearch");
+        const searchText = (searchInput ? searchInput.value : "").trim().toLowerCase();
+
+        list.innerHTML = "";
+
+        if (billDocuments.length === 0) {
+            list.innerHTML = `<div class="document-card"><span>No bill files saved yet.</span></div>`;
+            return;
+        }
+
+        const filteredDocuments = billDocuments
+            .map((doc, index) => ({ doc, index }))
+            .filter(({ doc }) => (doc.name || "Bill File").toLowerCase().includes(searchText))
+            .reverse();
+
+        if (filteredDocuments.length === 0) {
+            list.innerHTML = `<div class="document-card"><span>No matching bill documents found.</span></div>`;
+            return;
+        }
+
+        filteredDocuments.forEach(({ doc, index }) => {
+            list.innerHTML += `
+                <div class="document-card">
+                    <span>${doc.name || "Bill File"}</span>
+                    <div class="document-actions">
+                        <button onclick="openBillDocument(${index})">Open</button>
+                        <button onclick="renameBillDocument(${index})">Rename</button>
+                        <button onclick="downloadBillDocument(${index})">Download</button>
+                        <button class="delete-btn" onclick="deleteBillDocument(${index})">Delete</button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function renameBillDocument(index) {
+        const doc = billDocuments[index];
+        if (!doc) return;
+
+        const oldName = doc.name || "Bill File";
+        const newName = prompt("Enter new file name:", oldName);
+
+        if (newName === null) return;
+
+        const cleanName = newName.trim();
+        if (!cleanName) {
+            alert("File name cannot be empty.");
+            return;
+        }
+
+        doc.name = cleanName;
+        doc.updatedAt = new Date().toISOString();
+        localStorage.setItem("billDocuments", JSON.stringify(billDocuments));
+        displayBillDocuments();
+    }
+
+    function downloadBillDocument(index) {
+        const doc = billDocuments[index];
+        if (!doc || !doc.dataUrl) return;
+
+        const link = document.createElement("a");
+        link.href = doc.dataUrl;
+        link.download = doc.name || "Bill File";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function openBillDocument(index) {
+        const doc = billDocuments[index];
+        if (!doc || !doc.dataUrl) return;
+
+        const win = window.open();
+        win.document.write(`
+            <title>${doc.name || "Bill File"}</title>
+            ${doc.type && doc.type.includes("pdf")
+                ? `<iframe src="${doc.dataUrl}" style="width:100%;height:100vh;border:none;"></iframe>`
+                : `<img src="${doc.dataUrl}" style="max-width:100%;height:auto;display:block;margin:auto;">`}
+        `);
+    }
+
+    function deleteBillDocument(index) {
+        if (confirm("Delete this saved bill file?")) {
+            billDocuments.splice(index, 1);
+            localStorage.setItem("billDocuments", JSON.stringify(billDocuments));
+            displayBillDocuments();
+        }
+    }
+
+    function viewBill(index) {
+        const bill = purchaseBills[index];
+        if (!bill) return;
+
+        document.getElementById("detailsBox").classList.remove("hidden");
+        document.getElementById("detailsTitle").innerText = `Bill Items - ${bill.billNo || ""} / ${bill.supplierName || ""}`;
+
+        const table = document.getElementById("itemsTable");
+        table.innerHTML = "";
+
+        (bill.items || []).forEach(item => {
+            table.innerHTML += `
+                <tr>
+                    <td>${item.name || "-"}</td>
+                    <td>${item.category || "-"}</td>
+                    <td>${item.qty || 0} ${item.uom || ""}</td>
+                    <td>₹${Number(item.purchasePrice || 0).toFixed(2)}</td>
+                    <td>₹${Number(item.sellingPrice || 0).toFixed(2)}</td>
+                    <td>${item.gst || 0}%</td>
+                    <td>₹${Number(item.total || 0).toFixed(2)}</td>
+                    <td>${item.saveMode === "purchaseOnly" ? "Purchase Only" : "Inventory"}</td>
+                </tr>
+            `;
+        });
+    }
+
+    function deleteBill(index) {
+        if (confirm("Delete this purchase bill? This will not reduce product stock.")) {
+            purchaseBills.splice(index, 1);
+            localStorage.setItem("purchaseBills", JSON.stringify(purchaseBills));
+            document.getElementById("detailsBox").classList.add("hidden");
+            displayBills();
+        }
+    }
+</script>
+</body>
+</html>

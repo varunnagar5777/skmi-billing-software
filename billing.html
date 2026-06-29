@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Billing</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: #f2f2f2;
+            font-family: Arial, sans-serif;
+        }
+
+        .sheet {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 10px auto;
+            background: white;
+            box-shadow: 0 0 8px rgba(0,0,0,0.15);
+            padding: 0;
+        }
+
+        .billing-root {
+            width: 190mm;
+            margin: auto;
+            padding: 0mm 10mm 10mm 10mm;
+            color: #000;
+            font-size: 11px;
+            line-height: 1.2;
+        }
+
+        .billing-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+
+    border-bottom: 1px solid #000;
+
+    padding-top: 15px;
+    padding-bottom: 8px;
+
+    margin-top: 80px;
+    margin-bottom: 10px;
+}
+
+        .header-left h2 {
+            margin: 0;
+            font-size: 30px;
+            line-height: 1.05;
+            color: #7d5e80;
+        }
+
+        .header-left h3 {
+            margin: 1px 0 4px 0;
+            color: #7d5e80;
+            font-size: 16px;
+        }
+
+        .header-left p {
+            margin: 2px 0;
+            font-size: 13px;
+            color: #413244;
+        }
+
+        .header-right img {
+            width: 65px;
+            height: auto;
+        }
+
+        .divider {
+            border: none;
+            border-top: 5px solid #987d9b;
+            margin: 8px 0;
+        }
+
+        .divider-light {
+            border: none;
+            border-top: 2px dashed #999;
+            margin: 6px 0;
+        }
+
+        .info {
+            display: flex;
+            justify-content: space-between;
+            margin: 6px 0;
+            gap: 12px;
+            font-size: 11px;
+        }
+
+        .info > div {
+            flex: 1;
+        }
+
+        .details-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 8px 0;
+        }
+
+        .details-col {
+            width: 33%;
+            font-size: 11px;
+        }
+
+        .details-col.center {
+            text-align: center;
+        }
+
+        .details-col.right-align {
+            text-align: right;
+        }
+
+        .details-col p {
+            margin: 2px 0 6px 0;
+            font-weight: bold;
+        }
+
+        .section-title {
+            font-weight: bold;
+            margin-bottom: 6px;
+            font-size: 12px;
+        }
+
+        input, select, textarea, button {
+            width: 100%;
+            border: 1px solid #000;
+            padding: 6px;
+            font-size: 11px;
+            font-family: Arial, sans-serif;
+            margin-bottom: 6px;
+            background: #ffffff;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            background: #fafafa;
+        }
+
+        button {
+            cursor: pointer;
+            font-weight: bold;
+            background-color: #987d9b;
+            
+        }
+
+        .button-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .button-row button {
+            flex: 1;
+        }
+
+        #stockDisplay {
+            margin: 2px 0 6px 0;
+            font-size: 11px;
+            font-weight: bold;
+            color: #413244;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        th, td {
+            border: 1px solid #000;
+            padding: 4px;
+            text-align: center;
+            font-size: 10px;
+            vertical-align: middle;
+            word-break: break-word;
+        }
+
+        th {
+            background-color: #987d9b;
+            color: #000;
+        }
+
+        td[contenteditable="true"] {
+            background: #fff8e7;
+            cursor: text;
+        }
+
+        .totals-wrap {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 14px;
+            margin-top: 10px;
+        }
+
+        .terms-box {
+            width: 52%;
+            font-size: 10px;
+        }
+
+        .terms-box h4 {
+            margin: 0 0 6px 0;
+            font-size: 12px;
+        }
+
+        .terms-box p {
+            margin: 3px 0;
+        }
+
+        .right {
+            width: 44%;
+            text-align: right;
+            font-size: 10px;
+        }
+
+        .right p {
+            margin: 3px 0;
+        }
+
+        .right h2 {
+            margin: 8px 0 6px 0;
+            font-size: 16px;
+        }
+
+        .extra-charge-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .extra-charge-row input {
+            margin-bottom: 0;
+        }
+
+        .extra-charge-row button {
+            width: auto;
+            padding: 6px 10px;
+            margin-bottom: 0;
+        }
+
+        .actions {
+            margin-top: 10px;
+        }
+
+        @media (max-width: 900px) {
+            .sheet {
+                width: 100%;
+                min-height: auto;
+                margin: 0;
+            }
+
+            .billing-root {
+                width: 100%;
+                padding: 10px;
+            }
+
+            .details-row,
+            .totals-wrap,
+            .button-row,
+            .extra-charge-row,
+            .info {
+                flex-direction: column;
+            }
+
+            .details-col,
+            .terms-box,
+            .right {
+                width: 100%;
+                text-align: left;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+        
+    </style>
+</head>
+<body>
+
+<div class="sheet">
+    <div class="billing-root">
+
+        <div class="billing-header">
+            <div class="header-left">
+                <h2>SHRI KRISHNA MARBLE IMPRESSION</h2>
+                <h3>WHERE QUALITY MEETS PERFECTION</h3>
+                <p><strong>GST No:</strong> 09AQBPH7095K1ZE</p>
+                <p>H.NO-2, VILL. AFZALPUR, NEW LIFE HOSPITAL, Ghaziabad, Uttar Pradesh, 201003</p>
+                <p>Phone: 9971409767</p>
+            </div>
+            <div class="header-right">
+                <img src="stamp.png" alt="Logo">
+            </div>
+        </div>
+
+        <div class="info">
+            <div>
+                <p><strong>Invoice No:</strong></p>
+                <input type="text" id="invoiceNo" placeholder="Invoice No">
+            </div>
+            <div style="text-align:right;">
+                <p><strong>Date:</strong></p>
+                <input type="date" id="invoiceDate">
+            </div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="details-row">
+            <div class="details-col">
+                <p>Customer Details</p>
+                <input type="text" id="customerName" placeholder="Customer Name">
+                <input type="text" id="customerPhone" placeholder="Phone Number">
+            </div>
+
+            <div class="details-col center">
+                <p>Shipment Details</p>
+                <textarea id="deliveryAddress" placeholder="Delivery Address" rows="4"></textarea>
+            </div>
+
+            <div class="details-col right-align">
+                <p>Transport Details</p>
+                <select id="transportSelect">
+                    <option value="">Select Transport</option>
+                    <option value="Truck">Truck</option>
+                    <option value="Tempo">Tempo</option>
+                    <option value="Courier">Courier</option>
+                    <option value="Self Pickup">Self Pickup</option>
+                    <option value="Other">Other</option>
+                </select>
+                <input type="text" id="customTransport" placeholder="Enter Transport Name" style="display:none;">
+                <input type="text" id="vehicleNumber" placeholder="Vehicle Number">
+                <input type="text" id="driverName" placeholder="Driver Name">
+            </div>
+        </div>
+
+        <hr class="divider-light">
+        <hr class="divider">
+
+        <div class="section-title">Add Items for Billing</div>
+
+        <div class="details-row">
+            <div class="details-col">
+                <input type="text" id="productSearch" placeholder="🔍 Search Product">
+                <select id="productSelect" style="display:none;"></select>
+                <p id="stockDisplay">Stock: 0 boxes</p>
+            </div>
+
+            <div class="details-col center">
+                <input type="number" id="stockBox" placeholder="Stock" readonly>
+                <input type="number" id="qty" placeholder="Number of Boxes">
+            </div>
+
+            <div class="details-col right-align">
+                <button onclick="addItem()">➕ Add Item</button>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>S.No.</th>
+                    <th>Item</th>
+                    <th>HSN</th>
+                    <th>UOM</th>
+                    <th>Size</th>
+                    <th>Weight</th>
+                    <th>Price</th>
+                    <th>Qty</th>
+                    <th>GST</th>
+                    <th>Total</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="bill"></tbody>
+        </table>
+
+        <hr class="divider">
+
+        <div class="section-title">Discount, Payment & Extra Charges</div>
+
+        <div class="details-row">
+            <div class="details-col">
+                <select id="discountType">
+                    <option value="">Select Discount Type</option>
+                    <option value="before">Discount Before GST</option>
+                    <option value="after">Discount After GST</option>
+                </select>
+
+                <div id="discountBox" style="display:none;">
+                    <input type="number" id="discount" placeholder="Enter Discount Value">
+                </div>
+            </div>
+
+            <div class="details-col center">
+                <select id="paymentMode">
+                    <option value="Mode of Payment">Mode of Payment</option>
+                    <option value="Cash">Cash</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Card">Card</option>
+                </select>
+
+                <select id="paymentStatus">
+                    <option value="Unpaid">Unpaid</option>
+                    <option value="Partially Paid">Partially Paid</option>
+                    <option value="Paid">Paid</option>
+                </select>
+            </div>
+
+            <div class="details-col right-align">
+                <input type="number" id="paidAmount" placeholder="Enter Paid Amount">
+                <input type="number" id="balanceAmount" placeholder="Balance Amount" readonly>
+            </div>
+        </div>
+
+        <label style="display:block; margin-top:6px;">
+            <input type="checkbox" id="extraToggle" style="width:auto;"> Add Extra Charges
+        </label>
+
+        <div id="extraSection" style="display:none; margin-top:10px;">
+            <div id="extraChargesContainer"></div>
+            <button onclick="addExtraCharge()">➕ Add Charge</button>
+        </div>
+
+        <hr class="divider">
+
+        <div class="totals-wrap">
+            <div class="terms-box">
+                <h4>Terms & Conditions</h4>
+                <p>1. Goods once sold will not be taken back.</p>
+                <p>2. Payment should be made within agreed time.</p>
+                <p>3. Transport risk is buyer's responsibility.</p>
+                <p>4. Subject to local jurisdiction.</p>
+            </div>
+
+            <div class="right">
+                <p><strong>Subtotal:</strong> ₹<span id="subtotalValue">0.00</span></p>
+                <hr class="divider-light">
+                <p><strong>CGST:</strong> ₹<span id="cgstValue">0.00</span></p>
+                <p><strong>SGST:</strong> ₹<span id="sgstValue">0.00</span></p>
+                <p><strong>Total GST:</strong> ₹<span id="gstValue">0.00</span></p>
+                <p><strong>Discount:</strong> ₹<span id="discountValue">0.00</span></p>
+                <p><strong>Extra Charges Total:</strong> ₹<span id="extraValue">0.00</span></p>
+                <p><strong>Round Off:</strong> ₹<span id="roundOffValue">0.00</span></p>
+
+                <h2 id="grandTotal">Grand Total: ₹0</h2>
+
+                <p><strong>Status:</strong> <span id="statusPreview">Unpaid</span></p>
+                <p><strong>Mode:</strong> <span id="modePreview">Mode of Payment</span></p>
+                <p><strong>Paid:</strong> ₹<span id="paidPreview">0.00</span></p>
+                <p><strong>Balance:</strong> ₹<span id="balancePreview">0.00</span></p>
+            </div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="actions button-row">
+            <button onclick="generateInvoice()">🧾 Generate Invoice</button>
+            <button onclick="window.location.href='history.html'">📄 Invoice History</button>
+        </div>
+
+    </div>
+</div>
+<button onclick="logout()">🚪 Logout</button>
+<script src="script.js"></script>
+</body>
+</html>

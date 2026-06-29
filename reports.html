@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reports - SKMI Billing</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            color: #333;
+        }
+        .page-wrap {
+            max-width: 1200px;
+            margin: 20px auto;
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            gap: 12px;
+        }
+        h2 { margin: 0; color: #7d5e80; }
+        .top-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+        button {
+            border: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: #7d5e80;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { background: #634866; }
+        .danger { background: #dc3545; }
+        .danger:hover { background: #b52a37; }
+        .section {
+            background: #fafafa;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .section-title {
+            font-weight: bold;
+            color: #413244;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+        }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+        .card h3 {
+            margin: 0;
+            color: #7d5e80;
+            font-size: 22px;
+        }
+        .card p { margin: 6px 0 0; color: #555; }
+        .tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        .tab-btn { background: #ddd; color: #333; }
+        .tab-btn.active { background: #7d5e80; color: white; }
+        .table-wrap { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            min-width: 850px;
+        }
+        th {
+            background: #7d5e80;
+            color: white;
+        }
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+            font-size: 14px;
+        }
+        .low-stock { color: #dc3545; font-weight: bold; }
+        .hidden { display: none; }
+        .print-firm-header { display: none; }
+        .print-date { text-align: right; font-size: 12px; margin-bottom: 8px; color: #333; }
+        @media(max-width: 800px) {
+            .page-wrap { margin: 0; border-radius: 0; }
+            .top-bar { flex-direction: column; align-items: flex-start; }
+            .top-buttons, button { width: 100%; }
+            .filters, .cards { grid-template-columns: 1fr; }
+        }
+      
+@media print {
+    body {
+        background: white;
+        margin: 0;
+        padding: 0;
+    }
+
+    body * {
+        visibility: hidden !important;
+    }
+
+    .print-active,
+    .print-active * {
+        visibility: visible !important;
+    }
+
+    .print-active {
+        display: block !important;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        padding: 20px !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+    }
+
+
+    .print-firm-header {
+        display: block !important;
+        visibility: visible !important;
+        text-align: center;
+        border-bottom: 2px solid #000;
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+        color: #000 !important;
+    }
+
+    .print-firm-header h1 {
+        margin: 0 0 6px 0;
+        font-size: 24px;
+        color: #000 !important;
+    }
+
+    .print-firm-header p {
+        margin: 2px 0;
+        font-size: 13px;
+        color: #000 !important;
+    }
+
+    .print-date {
+        display: block !important;
+        visibility: visible !important;
+        color: #000 !important;
+    }
+
+    .no-print,
+    .top-bar,
+    .filters,
+    .tabs,
+    .no-print-col {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    .table-wrap {
+        overflow: visible !important;
+    }
+
+    table {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    th, td {
+        border: 1px solid #999 !important;
+        color: #000 !important;
+    }
+
+    th {
+        background: #eee !important;
+        color: #000 !important;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+    <div class="top-bar">
+        <h2>📊 Reports</h2>
+        <div class="top-buttons">
+            <button onclick="window.location.href='home.html'">🏠 Home</button>
+            <button onclick="window.location.href='billing.html'">🧾 Billing</button>
+            <button onclick="window.location.href='purchase.html'">🛒 Purchase</button>
+            <button onclick="window.location.href='products.html'">📦 Products</button>
+            <button onclick="printCurrentReport()">🖨 Print</button>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">Search / Filter Reports</div>
+        <div class="filters">
+            <input type="text" id="searchBox" placeholder="Search invoice, customer, supplier, product..." oninput="loadReports()">
+            <input type="date" id="fromDate" onchange="loadReports()">
+            <input type="date" id="toDate" onchange="loadReports()">
+            <select id="reportType" onchange="showTab(this.value)">
+                <option value="summary">Summary</option>
+                <option value="sales">Sales Report</option>
+                <option value="purchase">Purchase Report</option>
+                <option value="stock">Stock Report</option>
+                <option value="gst">GST Report</option>
+                <option value="documents">Documents Report</option>
+            </select>
+        </div>
+        <button onclick="clearFilters()">Clear Filters</button>
+    </div>
+
+    <div class="section" id="summarySection">
+        <div class="section-title">Business Summary</div>
+        <div class="cards">
+            <div class="card"><h3 id="totalSales">₹0</h3><p>Total Sales</p></div>
+            <div class="card"><h3 id="totalPurchases">₹0</h3><p>Total Purchases</p></div>
+            <div class="card"><h3 id="totalGst">₹0</h3><p>Total GST</p></div>
+            <div class="card"><h3 id="totalProducts">0</h3><p>Total Products</p></div>
+            <div class="card"><h3 id="totalInvoices">0</h3><p>Total Invoices</p></div>
+            <div class="card"><h3 id="totalBills">0</h3><p>Purchase Bills</p></div>
+            <div class="card"><h3 id="lowStockCount">0</h3><p>Low Stock Items</p></div>
+            <div class="card"><h3 id="totalDocuments">0</h3><p>Saved Documents</p></div>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('summary')">Summary</button>
+        <button class="tab-btn" onclick="showTab('sales')">Sales</button>
+        <button class="tab-btn" onclick="showTab('purchase')">Purchases</button>
+        <button class="tab-btn" onclick="showTab('stock')">Stock</button>
+        <button class="tab-btn" onclick="showTab('gst')">GST</button>
+        <button class="tab-btn" onclick="showTab('documents')">Documents</button>
+    </div>
+
+    <div class="section report-section hidden" id="salesSection">
+        <div class="section-title">Sales / Invoice Report</div>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Invoice No</th><th>Customer</th><th>Items</th><th>Total</th><th>GST</th></tr></thead><tbody id="salesTable"></tbody></table></div>
+    </div>
+
+    <div class="section report-section hidden" id="purchaseSection">
+        <div class="section-title">Purchase Report</div>
+        <div class="table-wrap"><table><thead><tr><th>Date</th><th>Bill No</th><th>Supplier</th><th>Items</th><th>Total</th><th>GST</th></tr></thead><tbody id="purchaseTable"></tbody></table></div>
+    </div>
+
+    <div class="section report-section hidden" id="stockSection">
+        <div class="section-title">Stock / Inventory Report</div>
+        <div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Stock</th><th>UOM</th><th>Purchase Price</th><th>Selling Price</th><th>Status</th></tr></thead><tbody id="stockTable"></tbody></table></div>
+    </div>
+
+    <div class="section report-section hidden" id="gstSection">
+        <div class="section-title">GST Report</div>
+        <div class="table-wrap"><table><thead><tr><th>Type</th><th>No</th><th>Date</th><th>Party</th><th>Taxable Amount</th><th>GST Amount</th><th>Total</th></tr></thead><tbody id="gstTable"></tbody></table></div>
+    </div>
+
+    <div class="section report-section hidden" id="documentsSection">
+        <div class="section-title">Saved Bill Documents Report</div>
+        <div class="table-wrap"><table><thead><tr><th>Folder</th><th>File Name</th><th>Type</th><th>Saved On</th><th class="no-print-col">Action</th></tr></thead><tbody id="documentsTable"></tbody></table></div>
+    </div>
+</div>
+
+<script>
+function getData(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) || fallback; }
+    catch { return fallback; }
+}
+
+function money(n) { return "₹" + Number(n || 0).toFixed(2); }
+
+function getBillTotal(obj) {
+    return Number(obj.grandTotal || obj.total || obj.totalAmount || obj.netTotal || 0);
+}
+
+function getBillGst(obj) {
+    return Number(obj.gstTotal || obj.totalGst || obj.gstAmount || 0);
+}
+
+function getBillSubtotal(obj) {
+    return Number(obj.subtotal || obj.subTotal || (getBillTotal(obj) - getBillGst(obj)) || 0);
+}
+
+function getBillDate(obj) {
+    return obj.date || obj.purchaseDate || obj.invoiceDate || obj.createdAt || "";
+}
+
+function getItems(obj) {
+    return obj.items || obj.purchaseItems || obj.invoiceItems || [];
+}
+
+function matchesDate(dateStr) {
+    const from = document.getElementById("fromDate").value;
+    const to = document.getElementById("toDate").value;
+    if (!dateStr) return true;
+    const d = new Date(dateStr).toISOString().slice(0,10);
+    if (from && d < from) return false;
+    if (to && d > to) return false;
+    return true;
+}
+
+function matchesSearch(text) {
+    const q = document.getElementById("searchBox").value.toLowerCase().trim();
+    return !q || String(text || "").toLowerCase().includes(q);
+}
+
+function loadReports() {
+    const invoices = getData("invoices", []);
+    const lastInvoice = getData("lastInvoice", null);
+    if (lastInvoice && invoices.length === 0) invoices.push(lastInvoice);
+
+    const purchaseBills = getData("purchaseBills", []);
+    const products = getData("products", []);
+    const folders = getData("billDocumentFolders", []);
+    const looseDocuments = getData("billDocuments", []);
+
+    let totalSales = 0, totalPurchases = 0, totalGst = 0;
+    let salesRows = "", purchaseRows = "", stockRows = "", gstRows = "", docRows = "";
+
+    const filteredInvoices = invoices.filter(inv => {
+        const searchText = `${inv.invoiceNo || ""} ${inv.customerName || inv.customer || ""} ${JSON.stringify(getItems(inv))}`;
+        return matchesDate(getBillDate(inv)) && matchesSearch(searchText);
+    });
+
+    filteredInvoices.forEach(inv => {
+        const items = getItems(inv);
+        const total = getBillTotal(inv);
+        const gst = getBillGst(inv);
+        totalSales += total;
+        totalGst += gst;
+        salesRows += `<tr><td>${getBillDate(inv) || "-"}</td><td>${inv.invoiceNo || inv.billNo || "-"}</td><td>${inv.customerName || inv.customer || "-"}</td><td>${items.length}</td><td>${money(total)}</td><td>${money(gst)}</td></tr>`;
+        gstRows += `<tr><td>Sale</td><td>${inv.invoiceNo || inv.billNo || "-"}</td><td>${getBillDate(inv) || "-"}</td><td>${inv.customerName || inv.customer || "-"}</td><td>${money(getBillSubtotal(inv))}</td><td>${money(gst)}</td><td>${money(total)}</td></tr>`;
+    });
+
+    const filteredPurchases = purchaseBills.filter(bill => {
+        const searchText = `${bill.purchaseBillNo || bill.billNo || ""} ${bill.supplierName || ""} ${JSON.stringify(getItems(bill))}`;
+        return matchesDate(getBillDate(bill)) && matchesSearch(searchText);
+    });
+
+    filteredPurchases.forEach(bill => {
+        const items = getItems(bill);
+        const total = getBillTotal(bill);
+        const gst = getBillGst(bill);
+        totalPurchases += total;
+        totalGst += gst;
+        purchaseRows += `<tr><td>${getBillDate(bill) || "-"}</td><td>${bill.purchaseBillNo || bill.billNo || "-"}</td><td>${bill.supplierName || "-"}</td><td>${items.length}</td><td>${money(total)}</td><td>${money(gst)}</td></tr>`;
+        gstRows += `<tr><td>Purchase</td><td>${bill.purchaseBillNo || bill.billNo || "-"}</td><td>${getBillDate(bill) || "-"}</td><td>${bill.supplierName || "-"}</td><td>${money(getBillSubtotal(bill))}</td><td>${money(gst)}</td><td>${money(total)}</td></tr>`;
+    });
+
+    const filteredProducts = products.filter(p => matchesSearch(`${p.name || ""} ${p.category || ""} ${p.brand || ""} ${p.hsn || ""}`));
+    let lowStock = 0;
+    filteredProducts.forEach(p => {
+        const stock = Number(p.stock || p.qty || 0);
+        const status = stock <= 5 ? "Low Stock" : "Available";
+        if (stock <= 5) lowStock++;
+        stockRows += `<tr><td>${p.name || "-"}</td><td>${p.category || "-"}</td><td>${stock}</td><td>${p.uom || "-"}</td><td>${money(p.purchasePrice)}</td><td>${money(p.sellingPrice || p.price)}</td><td class="${stock <= 5 ? 'low-stock' : ''}">${status}</td></tr>`;
+    });
+
+    folders.forEach(folder => {
+        const files = folder.files || [];
+        files.forEach(file => {
+            const searchText = `${folder.name || ""} ${file.name || ""} ${file.type || ""}`;
+            if (!matchesSearch(searchText)) return;
+            docRows += `<tr><td>${folder.name || "Main"}</td><td>${file.name || "-"}</td><td>${file.type || "-"}</td><td>${file.savedAt || "-"}</td><td class="no-print-col"><button onclick="openSavedFile('${file.id}')">Open</button></td></tr>`;
+        });
+    });
+
+    looseDocuments.forEach(file => {
+        if (!matchesSearch(`${file.name || ""} ${file.type || ""}`)) return;
+        docRows += `<tr><td>Main</td><td>${file.name || "-"}</td><td>${file.type || "-"}</td><td>${file.savedAt || "-"}</td><td class="no-print-col"><button onclick="openLooseFile('${file.id}')">Open</button></td></tr>`;
+    });
+
+    document.getElementById("totalSales").innerText = money(totalSales);
+    document.getElementById("totalPurchases").innerText = money(totalPurchases);
+    document.getElementById("totalGst").innerText = money(totalGst);
+    document.getElementById("totalProducts").innerText = products.length;
+    document.getElementById("totalInvoices").innerText = invoices.length;
+    document.getElementById("totalBills").innerText = purchaseBills.length;
+    document.getElementById("lowStockCount").innerText = lowStock;
+    document.getElementById("totalDocuments").innerText = folders.reduce((a,f)=>a+(f.files||[]).length,0) + looseDocuments.length;
+
+    document.getElementById("salesTable").innerHTML = salesRows || `<tr><td colspan="6">No sales report found</td></tr>`;
+    document.getElementById("purchaseTable").innerHTML = purchaseRows || `<tr><td colspan="6">No purchase report found</td></tr>`;
+    document.getElementById("stockTable").innerHTML = stockRows || `<tr><td colspan="7">No stock report found</td></tr>`;
+    document.getElementById("gstTable").innerHTML = gstRows || `<tr><td colspan="7">No GST report found</td></tr>`;
+    document.getElementById("documentsTable").innerHTML = docRows || `<tr><td colspan="5">No documents found</td></tr>`;
+}
+
+function showTab(type) {
+    document.getElementById("reportType").value = type;
+    document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+        if (btn.innerText.toLowerCase().includes(type === 'purchase' ? 'purchase' : type)) btn.classList.add("active");
+    });
+
+    document.getElementById("summarySection").classList.toggle("hidden", type !== "summary");
+    document.querySelectorAll(".report-section").forEach(sec => sec.classList.add("hidden"));
+    if (type !== "summary") document.getElementById(type + "Section").classList.remove("hidden");
+    loadReports();
+}
+
+function clearFilters() {
+    document.getElementById("searchBox").value = "";
+    document.getElementById("fromDate").value = "";
+    document.getElementById("toDate").value = "";
+    loadReports();
+}
+
+function openSavedFile(fileId) {
+    const folders = getData("billDocumentFolders", []);
+    for (const folder of folders) {
+        const file = (folder.files || []).find(f => f.id == fileId);
+        if (file && file.data) {
+            const win = window.open();
+            win.document.write(`<iframe src="${file.data}" style="width:100%;height:100vh;border:none;"></iframe>`);
+            return;
+        }
+    }
+    alert("File not found");
+}
+
+function openLooseFile(fileId) {
+    const docs = getData("billDocuments", []);
+    const file = docs.find(f => f.id == fileId);
+    if (file && file.data) {
+        const win = window.open();
+        win.document.write(`<iframe src="${file.data}" style="width:100%;height:100vh;border:none;"></iframe>`);
+    } else {
+        alert("File not found");
+    }
+}
+
+function escapeHtml(value) {
+    return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+function getFirmDetails() {
+    const possibleKeys = [
+        "firmDetails",
+        "companyDetails",
+        "businessDetails",
+        "shopDetails",
+        "profileDetails"
+    ];
+
+    let firm = {};
+
+    for (const key of possibleKeys) {
+        const data = getData(key, null);
+        if (data && typeof data === "object") {
+            firm = data;
+            break;
+        }
+    }
+
+    return {
+        name: firm.name || firm.firmName || firm.companyName || firm.businessName || firm.shopName || "SKMI Billing",
+        address: firm.address || firm.firmAddress || firm.companyAddress || firm.businessAddress || "",
+        phone: firm.phone || firm.mobile || firm.contact || firm.phoneNumber || "",
+        gstin: firm.gstin || firm.gstNo || firm.gstNumber || firm.gst || "",
+        email: firm.email || firm.mail || ""
+    };
+}
+
+function buildPrintFirmHeader() {
+    const firm = getFirmDetails();
+    const printedOn = new Date().toLocaleString();
+
+    return `
+        <div class="print-firm-header" id="printFirmHeader">
+            <h1>${escapeHtml(firm.name)}</h1>
+            ${firm.address ? `<p>${escapeHtml(firm.address)}</p>` : ""}
+            ${(firm.phone || firm.email) ? `<p>${firm.phone ? "Phone: " + escapeHtml(firm.phone) : ""}${firm.phone && firm.email ? " | " : ""}${firm.email ? "Email: " + escapeHtml(firm.email) : ""}</p>` : ""}
+            ${firm.gstin ? `<p>GSTIN: ${escapeHtml(firm.gstin)}</p>` : ""}
+            <div class="print-date">Printed On: ${escapeHtml(printedOn)}</div>
+        </div>
+    `;
+}
+
+function printCurrentReport() {
+    document.querySelectorAll(".print-active").forEach(section => {
+        section.classList.remove("print-active");
+    });
+
+    document.querySelectorAll("#printFirmHeader").forEach(header => header.remove());
+
+    const type = document.getElementById("reportType").value || "summary";
+    const sectionId = type === "summary" ? "summarySection" : type + "Section";
+    const section = document.getElementById(sectionId);
+
+    if (!section) {
+        alert("Report section not found");
+        return;
+    }
+
+    section.insertAdjacentHTML("afterbegin", buildPrintFirmHeader());
+    section.classList.add("print-active");
+    window.print();
+
+    setTimeout(() => {
+        section.classList.remove("print-active");
+        const header = document.getElementById("printFirmHeader");
+        if (header) header.remove();
+    }, 500);
+}
+const activeBusiness =
+JSON.parse(localStorage.getItem("activeBusiness")) || {};
+
+window.onload = loadReports;
+</script>
+
+</body>
+</html>

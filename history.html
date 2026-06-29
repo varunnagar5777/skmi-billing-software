@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Invoice History</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            padding: 20px;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table, th, td {
+            border: 1px solid black;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: center;
+        }
+
+        button {
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>Invoice History</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Invoice No</th>
+            <th>Date</th>
+            <th>Customer</th>
+            <th>Total</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody id="historyTable"></tbody>
+</table>
+
+<script>
+let history = JSON.parse(localStorage.getItem("invoiceHistory")) || [];
+
+let table = document.getElementById("historyTable");
+
+history.forEach((inv, index) => {
+    table.innerHTML += `
+        <tr>
+            <td>${inv.invoiceNo}</td>
+            <td>${inv.date}</td>
+            <td>${inv.name}</td>
+            <td>₹${inv.finalTotal.toFixed(2)}</td>
+            <td>
+                <button onclick="viewInvoice(${index})">View</button>
+            </td>
+        </tr>
+    `;
+});
+
+function viewInvoice(index) {
+    let history = JSON.parse(localStorage.getItem("invoiceHistory")) || [];
+
+    localStorage.setItem("invoiceData", JSON.stringify(history[index]));
+
+    window.open("invoice.html", "_blank");
+}
+</script>
+
+</body>
+</html>

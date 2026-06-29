@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Products - SKMI Billing</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            color: #333;
+        }
+
+        .page-wrap {
+            max-width: 1150px;
+            margin: 20px auto;
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .top-bar h2 {
+            margin: 0;
+            color: #7d5e80;
+        }
+
+        .top-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        button {
+            border: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: #7d5e80;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover { background: #634866; }
+
+        .delete-btn { background: #dc3545; }
+        .edit-btn { background: #007bff; }
+        .cancel-btn { background: #dc3545; margin-top: 10px; }
+
+        .section {
+            background: #fafafa;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        #productFormSection {
+            display: none;
+        }
+
+        .section-title {
+            font-weight: bold;
+            color: #413244;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .price-row {
+            display: grid;
+            grid-template-columns: 1fr 150px;
+            gap: 8px;
+        }
+
+        .full-row {
+            grid-column: span 2;
+        }
+
+        .product-search {
+            margin-bottom: 15px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            min-width: 950px;
+        }
+
+        th {
+            background: #7d5e80;
+            color: white;
+        }
+
+        th, td {
+            padding: 11px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        @media(max-width: 700px) {
+            .page-wrap {
+                margin: 0;
+                border-radius: 0;
+            }
+
+            .top-bar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .top-buttons {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-row {
+                grid-column: span 1;
+            }
+
+            .price-row {
+                grid-template-columns: 1fr;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page-wrap">
+
+    <div class="top-bar">
+        <h2>📦 Product Inventory</h2>
+
+        <div class="top-buttons">
+            <button onclick="window.location.href='home.html'">🏠 Home</button>
+            <button onclick="window.location.href='billing.html'">🧾 Billing</button>
+            <button onclick="openProductForm()">➕ Add Item</button>
+        </div>
+    </div>
+
+    <!-- HIDDEN ADD / EDIT PRODUCT FORM -->
+    <div class="section" id="productFormSection">
+        <p class="section-title">Add / Edit Product</p>
+
+        <div class="form-grid">
+            <input type="hidden" id="editIndex">
+
+            <input type="text" id="tileName" placeholder="Product / Tile Name">
+
+            <select id="productCategory">
+                <option value="">Select Category</option>
+                <option value="Tiles">Tiles</option>
+                <option value="Sanitary">Sanitary</option>
+                <option value="Bathroom Fittings">Bathroom Fittings</option>
+                <option value="Adhesive">Adhesive</option>
+                <option value="Grout">Grout</option>
+                <option value="Hardware">Hardware</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <div class="price-row">
+                <input type="number" id="purchasePrice" placeholder="Purchase Price">
+                <select id="purchaseTaxType">
+                    <option value="withoutTax">Without Tax</option>
+                    <option value="withTax">With Tax</option>
+                </select>
+            </div>
+
+            <div class="price-row">
+                <input type="number" id="sellingPrice" placeholder="Selling Price">
+                <select id="sellingTaxType">
+                    <option value="withoutTax">Without Tax</option>
+                    <option value="withTax">With Tax</option>
+                </select>
+            </div>
+
+            <select id="tileGst">
+                <option value="0">GST 0%</option>
+                <option value="3">GST 3%</option>
+                <option value="5">GST 5%</option>
+                <option value="12">GST 12%</option>
+                <option value="18" selected>GST 18%</option>
+                <option value="28">GST 28%</option>
+            </select>
+
+            <select id="tileUom">
+                <option value="">Select UOM</option>
+                <option value="Box">Box</option>
+                <option value="Piece">Piece</option>
+                <option value="Sq Ft">Sq Ft</option>
+                <option value="Sq Meter">Sq Meter</option>
+                <option value="Kg">Kg</option>
+                <option value="Bag">Bag</option>
+                <option value="Packet">Packet</option>
+                <option value="Meter">Meter</option>
+                <option value="Liter">Liter</option>
+                <option value="Set">Set</option>
+                <option value="Bundle">Bundle</option>
+            </select>
+
+            <input type="number" id="tileStock" placeholder="Opening Stock">
+            <input type="text" id="tileHsn" placeholder="HSN Code">
+
+            <input type="text" id="tileSize" placeholder="Size e.g. 2x2">
+            <input type="text" id="tileWeight" placeholder="Weight">
+
+            <input type="text" id="tileBrand" placeholder="Brand / Company">
+
+            <div class="full-row">
+                <button onclick="saveProduct()">💾 Save Product</button>
+                <button class="cancel-btn" onclick="closeProductForm()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRODUCT LIST ALWAYS VISIBLE -->
+    <div class="section">
+        <p class="section-title">Product List</p>
+
+        <input
+            type="text"
+            id="productFilter"
+            class="product-search"
+            placeholder="🔍 Search product by name, category, HSN, brand, size"
+            oninput="displayProducts()"
+        >
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Purchase Price</th>
+                        <th>Selling Price</th>
+                        <th>Stock</th>
+                        <th>GST</th>
+                        <th>HSN</th>
+                        <th>Size</th>
+                        <th>Brand</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="productTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let products = JSON.parse(localStorage.getItem("products")) || [];
+
+    function openProductForm() {
+        document.getElementById("productFormSection").style.display = "block";
+        window.scrollTo(0, 0);
+    }
+
+    function closeProductForm() {
+        document.getElementById("productFormSection").style.display = "none";
+        clearForm();
+    }
+
+    function saveProduct() {
+        const editIndex = document.getElementById("editIndex").value;
+
+        const product = {
+            name: document.getElementById("tileName").value.trim(),
+            category: document.getElementById("productCategory").value,
+            purchasePrice: Number(document.getElementById("purchasePrice").value),
+            purchaseTaxType: document.getElementById("purchaseTaxType").value,
+            sellingPrice: Number(document.getElementById("sellingPrice").value),
+            sellingTaxType: document.getElementById("sellingTaxType").value,
+            stock: Number(document.getElementById("tileStock").value),
+            gst: Number(document.getElementById("tileGst").value),
+            hsn: document.getElementById("tileHsn").value.trim(),
+            uom: document.getElementById("tileUom").value,
+            size: document.getElementById("tileSize").value.trim(),
+            weight: document.getElementById("tileWeight").value.trim(),
+            brand: document.getElementById("tileBrand").value.trim()
+        };
+
+        if (product.name === "" || product.sellingPrice <= 0) {
+            alert("Please enter product name and valid selling price.");
+            return;
+        }
+
+        if (product.category === "") {
+            alert("Please select product category.");
+            return;
+        }
+
+        if (product.uom === "") {
+            alert("Please select UOM.");
+            return;
+        }
+
+        if (editIndex === "") {
+            products.push(product);
+        } else {
+            products[editIndex] = product;
+        }
+
+        localStorage.setItem("products", JSON.stringify(products));
+
+        clearForm();
+        closeProductForm();
+        displayProducts();
+    }
+
+    function displayProducts() {
+        const table = document.getElementById("productTable");
+        const query = document.getElementById("productFilter").value.toLowerCase();
+
+        table.innerHTML = "";
+
+        products.forEach((product, index) => {
+            const searchableText = `
+                ${product.name}
+                ${product.category}
+                ${product.hsn}
+                ${product.brand}
+                ${product.size}
+            `.toLowerCase();
+
+            if (!searchableText.includes(query)) return;
+
+            table.innerHTML += `
+                <tr>
+                    <td>${product.name}</td>
+                    <td>${product.category || "-"}</td>
+                    <td>₹${product.purchasePrice || 0} ${product.purchaseTaxType === "withTax" ? "(With Tax)" : "(Without Tax)"}</td>
+                    <td>₹${product.sellingPrice || 0} ${product.sellingTaxType === "withTax" ? "(With Tax)" : "(Without Tax)"}</td>
+                    <td>${product.stock || 0} ${product.uom || ""}</td>
+                    <td>${product.gst || 0}%</td>
+                    <td>${product.hsn || "-"}</td>
+                    <td>${product.size || "-"}</td>
+                    <td>${product.brand || "-"}</td>
+                    <td>
+                        <button class="edit-btn" onclick="editProduct(${index})">Edit</button>
+                        <button class="delete-btn" onclick="deleteProduct(${index})">Delete</button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    function editProduct(index) {
+        const product = products[index];
+
+        openProductForm();
+
+        document.getElementById("editIndex").value = index;
+        document.getElementById("tileName").value = product.name || "";
+        document.getElementById("productCategory").value = product.category || "";
+        document.getElementById("purchasePrice").value = product.purchasePrice || "";
+        document.getElementById("purchaseTaxType").value = product.purchaseTaxType || "withoutTax";
+        document.getElementById("sellingPrice").value = product.sellingPrice || "";
+        document.getElementById("sellingTaxType").value = product.sellingTaxType || "withoutTax";
+        document.getElementById("tileStock").value = product.stock || "";
+        document.getElementById("tileGst").value = product.gst || "18";
+        document.getElementById("tileHsn").value = product.hsn || "";
+        document.getElementById("tileUom").value = product.uom || "";
+        document.getElementById("tileSize").value = product.size || "";
+        document.getElementById("tileWeight").value = product.weight || "";
+        document.getElementById("tileBrand").value = product.brand || "";
+    }
+
+    function deleteProduct(index) {
+        if (confirm("Delete this product?")) {
+            products.splice(index, 1);
+            localStorage.setItem("products", JSON.stringify(products));
+            displayProducts();
+        }
+    }
+
+    function clearForm() {
+        document.getElementById("editIndex").value = "";
+        document.getElementById("tileName").value = "";
+        document.getElementById("productCategory").value = "";
+        document.getElementById("purchasePrice").value = "";
+        document.getElementById("purchaseTaxType").value = "withoutTax";
+        document.getElementById("sellingPrice").value = "";
+        document.getElementById("sellingTaxType").value = "withoutTax";
+        document.getElementById("tileStock").value = "";
+        document.getElementById("tileGst").value = "18";
+        document.getElementById("tileHsn").value = "";
+        document.getElementById("tileUom").value = "";
+        document.getElementById("tileSize").value = "";
+        document.getElementById("tileWeight").value = "";
+        document.getElementById("tileBrand").value = "";
+    }
+
+    displayProducts();
+</script>
+
+</body>
+</html>

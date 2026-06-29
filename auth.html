@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - SKMI Billing</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #7d5e80, #413244);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .auth-box {
+            width: 380px;
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            text-align: center;
+        }
+
+        .logo {
+            width: 85px;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            color: #7d5e80;
+            margin-bottom: 5px;
+        }
+
+        .tagline {
+            color: #413244;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 14px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #7d5e80;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: #7d5e80;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        button:hover {
+            background: #5f4762;
+        }
+
+        #otpSection {
+            display: none;
+        }
+
+        .demo-otp {
+            margin-top: 12px;
+            padding: 10px;
+            background: #f2f2f2;
+            border-radius: 8px;
+            color: #413244;
+            font-size: 14px;
+        }
+
+        .success {
+            margin-top: 12px;
+            color: green;
+            font-weight: bold;
+        }
+
+        .footer {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="auth-box">
+
+    <img src="stamp.png" class="logo" alt="Logo">
+
+    <h2>SKMI Billing</h2>
+    <p class="tagline">Login / Signup with OTP</p>
+
+    <div id="mobileSection">
+        <input type="text" id="mobile" placeholder="Enter Mobile Number">
+        <button onclick="sendOTP()">Send OTP</button>
+    </div>
+
+    <div id="otpSection">
+        <input type="text" id="otp" placeholder="Enter OTP">
+        <button onclick="verifyOTP()">Verify OTP</button>
+        <div class="demo-otp" id="otpDisplay"></div>
+    </div>
+
+    <div class="success" id="successMsg"></div>
+
+    <div class="footer">
+        Shri Krishna Marble Impression © 2026
+    </div>
+
+</div>
+
+<script>
+let generatedOTP = "";
+
+// SEND OTP
+function sendOTP() {
+    let mobile = document.getElementById("mobile").value.trim();
+
+    if (!/^[0-9]{10}$/.test(mobile)) {
+        alert("Enter valid 10-digit mobile number");
+        return;
+    }
+
+    generatedOTP = Math.floor(1000 + Math.random() * 9000).toString();
+
+    document.getElementById("otpSection").style.display = "block";
+    document.getElementById("otpDisplay").innerHTML =
+        "Demo OTP: <strong>" + generatedOTP + "</strong>";
+
+    localStorage.setItem("loginMobile", mobile);
+
+    alert("OTP Sent Successfully");
+}
+
+// VERIFY OTP
+function verifyOTP() {
+    let enteredOTP = document.getElementById("otp").value.trim();
+
+    if (enteredOTP === generatedOTP) {
+        localStorage.setItem("isLoggedIn", "true");
+
+        document.getElementById("successMsg").innerHTML =
+            "Login Successful ✅";
+
+        setTimeout(() => {
+           window.location.href = "home.html";
+        }, 1000);
+    } else {
+        alert("Invalid OTP");
+    }
+}
+
+// AUTO REDIRECT IF ALREADY LOGGED IN
+window.onload = function () {
+    if (localStorage.getItem("isLoggedIn") === "true") {
+        window.location.href = "home.html";
+    }
+};
+</script>
+
+</body>
+</html>

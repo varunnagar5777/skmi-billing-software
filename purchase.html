@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Purchase - SKMI Billing</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            color: #333;
+        }
+
+        .page-wrap {
+            max-width: 1150px;
+            margin: 20px auto;
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .top-bar h2 {
+            margin: 0;
+            color: #7d5e80;
+        }
+
+        .top-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        button {
+            border: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: #7d5e80;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #634866;
+        }
+
+        .section {
+            background: #fafafa;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-weight: bold;
+            color: #413244;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        .full-row {
+            grid-column: span 2;
+        }
+
+        .price-row {
+            display: grid;
+            grid-template-columns: 1fr 150px;
+            gap: 8px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            min-width: 900px;
+        }
+
+        th {
+            background: #7d5e80;
+            color: white;
+        }
+
+        th, td {
+            padding: 11px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .summary-box {
+            background: white;
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+
+        .summary-box h3 {
+            margin: 0;
+            color: #7d5e80;
+        }
+
+        .summary-box p {
+            margin: 6px 0 0;
+            color: #555;
+        }
+
+        @media(max-width: 700px) {
+            .page-wrap {
+                margin: 0;
+                border-radius: 0;
+            }
+
+            .top-bar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .top-buttons {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .form-grid,
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .full-row {
+                grid-column: span 1;
+            }
+
+            .price-row {
+                grid-template-columns: 1fr;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .document-upload-box {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .document-upload-box {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .document-list {
+            margin-top: 15px;
+            display: grid;
+            gap: 10px;
+        }
+        .document-search {
+            margin-top: 12px;
+        }
+
+
+        .document-card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .document-card span {
+            font-weight: bold;
+            color: #413244;
+            word-break: break-word;
+        }
+
+        .document-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .save-toggle-box {
+    background: white;
+    border: 1px solid #ddd;
+    padding: 14px;
+    border-radius: 10px;
+}
+
+.toggle-title {
+    display: block;
+    font-weight: bold;
+    color: #413244;
+    margin-bottom: 8px;
+}
+
+.toggle-options {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.toggle-options label {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 14px;
+}
+
+.toggle-options input {
+    width: auto;
+}
+    </style>
+</head>
+
+<body>
+
+<div class="page-wrap">
+
+    <div class="top-bar">
+        <h2>🛒 Purchased Items</h2>
+
+        <div class="top-buttons">
+            <button onclick="window.location.href='home.html'">🏠 Home</button>
+            <button onclick="window.location.href='products.html'">📦 Products</button>
+            <button onclick="window.location.href='purchased-bills.html'">📋 Purchase Bills</button>
+            <button onclick="window.location.href='billing.html'">🧾 Billing</button>
+        </div>
+    </div>
+
+    <div class="section">
+        <p class="section-title">Purchase Details</p>
+
+        <div class="form-grid">
+            <input type="text" id="supplierName" placeholder="Supplier Name">
+            <input type="text" id="supplierPhone" placeholder="Supplier Phone">
+
+            <input type="text" id="purchaseBillNo" placeholder="Purchase Bill No">
+            <input type="date" id="purchaseDate">
+
+            <textarea class="full-row" id="supplierAddress" placeholder="Supplier Address"></textarea>
+        </div>
+    </div>
+
+    <div class="section">
+        <p class="section-title">Bill Documents</p>
+        <div class="document-upload-box">
+            <input type="file" id="billDocumentUpload" accept="image/*,.pdf" multiple>
+            <button onclick="saveBillDocuments()">💾 Save Files</button>
+        </div>
+        <input type="text" id="billDocumentSearch" class="document-search" placeholder="Search bill documents..." oninput="displayBillDocuments()">
+        <div id="billDocumentsList" class="document-list"></div>
+    </div>
+
+    <div class="section">
+    <p class="section-title">Add Purchase Item</p>
+
+    <div class="form-grid">
+
+        <input type="text" id="purchaseItemName" placeholder="Product / Tile Name">
+
+        <select id="purchaseCategory">
+            <option value="">Select Category</option>
+            <option value="Tiles">Tiles</option>
+            <option value="Sanitary">Sanitary</option>
+            <option value="Bathroom Fittings">Bathroom Fittings</option>
+            <option value="Adhesive">Adhesive</option>
+            <option value="Grout">Grout</option>
+            <option value="Hardware">Hardware</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <div class="price-row">
+            <input type="number" id="purchasePrice" placeholder="Purchase Price">
+            <select id="purchaseTaxType">
+                <option value="withoutTax">Without Tax</option>
+                <option value="withTax">With Tax</option>
+            </select>
+        </div>
+
+        <div class="price-row">
+            <input type="number" id="sellingPrice" placeholder="Selling Price">
+            <select id="sellingTaxType">
+                <option value="withoutTax">Without Tax</option>
+                <option value="withTax">With Tax</option>
+            </select>
+        </div>
+
+        <select id="purchaseGst">
+            <option value="0">GST 0%</option>
+            <option value="3">GST 3%</option>
+            <option value="5">GST 5%</option>
+            <option value="12">GST 12%</option>
+            <option value="18" selected>GST 18%</option>
+            <option value="28">GST 28%</option>
+        </select>
+
+        <select id="purchaseUom">
+            <option value="">Select UOM</option>
+            <option value="Box">Box</option>
+            <option value="Piece">Piece</option>
+            <option value="Sq Ft">Sq Ft</option>
+            <option value="Sq Meter">Sq Meter</option>
+            <option value="Kg">Kg</option>
+            <option value="Bag">Bag</option>
+            <option value="Packet">Packet</option>
+            <option value="Meter">Meter</option>
+            <option value="Liter">Liter</option>
+            <option value="Set">Set</option>
+            <option value="Bundle">Bundle</option>
+        </select>
+
+        <input type="number" id="purchaseQty" placeholder="Purchase Quantity">
+        <input type="text" id="purchaseHsn" placeholder="HSN Code">
+
+        <input type="text" id="purchaseSize" placeholder="Size e.g. 2x2">
+        <input type="text" id="purchaseWeight" placeholder="Weight">
+
+        <input type="text" id="purchaseBrand" placeholder="Brand / Company">
+
+        <div class="full-row">
+            <div class="full-row save-toggle-box">
+    <label class="toggle-title">Save Item To</label>
+
+    <div class="toggle-options">
+        <label>
+            <input type="radio" name="saveItemMode" value="inventory" checked>
+            Products / Stock Inventory
+        </label>
+
+        <label>
+            <input type="radio" name="saveItemMode" value="purchaseOnly">
+            Purchase Records Only
+        </label>
+    </div>
+    <br>
+                       <button id="purchaseItemBtn" onclick="addPurchaseItem()">➕ Add Item</button>
+
+</div>
+        </div>
+
+    </div>
+</div>
+    <div class="section">
+        <p class="section-title">Purchase Items</p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                   <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Qty</th>
+                        <th>Purchase Price</th>
+                        <th>Selling Price</th>
+                        <th>GST</th>
+                        <th>Subtotal</th>
+                        <th>GST Amount</th>
+                        <th>Total</th>
+                        <th>Save Mode</th>
+                        <th>Action</th>
+                    </tr>   
+                </thead>
+
+                <tbody id="purchaseTable"></tbody>
+            </table>
+        </div>
+
+        <div class="summary">
+            <div class="summary-box">
+                <h3 id="subtotalBox">₹0</h3>
+                <p>Subtotal</p>
+            </div>
+
+            <div class="summary-box">
+                <h3 id="gstBox">₹0</h3>
+                <p>Total GST</p>
+            </div>
+
+            <div class="summary-box">
+                <h3 id="totalBox">₹0</h3>
+                <p>Grand Total</p>
+            </div>
+
+            <div class="summary-box">
+                <h3 id="itemCountBox">0</h3>
+                <p>Total Items</p>
+            </div>
+        </div>
+
+        <br>
+
+        <button onclick="savePurchase()">💾 Save Purchase Bill</button>
+    </div>
+
+</div>
+
+<script>
+    let products = JSON.parse(localStorage.getItem("products")) || [];
+    let purchaseBills = JSON.parse(localStorage.getItem("purchaseBills")) || [];
+    let billDocuments = JSON.parse(localStorage.getItem("billDocuments")) || [];
+    let purchaseItems = [];
+    let editPurchaseIndex = "";
+
+    window.onload = function () {
+        document.getElementById("purchaseDate").valueAsDate = new Date();
+        displayBillDocuments();
+    };
+
+    function getValue(id) {
+        return document.getElementById(id).value;
+    }
+
+    function setValue(id, value) {
+        document.getElementById(id).value = value;
+    }
+
+    // ADD / UPDATE PURCHASE ITEM
+    function addPurchaseItem() {
+        const editIndex = editPurchaseIndex;
+
+        const name = getValue("purchaseItemName").trim();
+        const category = getValue("purchaseCategory");
+        const qty = Number(getValue("purchaseQty"));
+        const purchasePrice = Number(getValue("purchasePrice"));
+        const purchaseTaxType = getValue("purchaseTaxType");
+        const sellingPrice = Number(getValue("sellingPrice"));
+        const sellingTaxType = getValue("sellingTaxType");
+        const gst = Number(getValue("purchaseGst"));
+        const uom = getValue("purchaseUom");
+        const hsn = getValue("purchaseHsn").trim();
+        const size = getValue("purchaseSize").trim();
+        const weight = getValue("purchaseWeight").trim();
+        const brand = getValue("purchaseBrand").trim();
+        const saveMode = document.querySelector('input[name="saveItemMode"]:checked')?.value || "inventory";
+
+        if (!name || !category || !uom || qty <= 0 || purchasePrice <= 0 || sellingPrice <= 0) {
+            alert("Please fill product name, category, UOM, quantity, purchase price and selling price.");
+            return;
+        }
+
+        let subtotal = purchasePrice * qty;
+        let gstAmount = 0;
+        let total = 0;
+
+        if (purchaseTaxType === "withTax") {
+            subtotal = (purchasePrice * qty) / (1 + gst / 100);
+            gstAmount = (purchasePrice * qty) - subtotal;
+            total = purchasePrice * qty;
+        } else {
+            gstAmount = subtotal * gst / 100;
+            total = subtotal + gstAmount;
+        }
+
+        const item = {
+            id: Date.now() + Math.random().toString(16).slice(2),
+            name, category, qty, purchasePrice, purchaseTaxType,
+            sellingPrice, sellingTaxType, gst, uom, hsn, size, weight,
+            brand, saveMode, subtotal, gstAmount, total
+        };
+
+        if (editIndex === "") {
+            purchaseItems.push(item);
+        } else {
+            purchaseItems[editIndex] = item;
+            editPurchaseIndex = "";
+            document.getElementById("purchaseItemBtn").innerText = "➕ Add Item";
+        }
+
+        clearPurchaseItemForm();
+        displayPurchaseItems();
+    }
+
+    function displayPurchaseItems() {
+        const table = document.getElementById("purchaseTable");
+        table.innerHTML = "";
+
+        let subtotal = 0;
+        let gstTotal = 0;
+        let grandTotal = 0;
+
+        purchaseItems.forEach((item, index) => {
+            subtotal += Number(item.subtotal || 0);
+            gstTotal += Number(item.gstAmount || 0);
+            grandTotal += Number(item.total || 0);
+
+            table.innerHTML += `
+                <tr>
+                    <td>${item.name || "-"}</td>
+                    <td>${item.category || "-"}</td>
+                    <td>${item.qty || 0} ${item.uom || ""}</td>
+                    <td>₹${Number(item.purchasePrice || 0).toFixed(2)} ${item.purchaseTaxType === "withTax" ? "(With Tax)" : "(Without Tax)"}</td>
+                    <td>₹${Number(item.sellingPrice || 0).toFixed(2)} ${item.sellingTaxType === "withTax" ? "(With Tax)" : "(Without Tax)"}</td>
+                    <td>${item.gst || 0}%</td>
+                    <td>₹${Number(item.subtotal || 0).toFixed(2)}</td>
+                    <td>₹${Number(item.gstAmount || 0).toFixed(2)}</td>
+                    <td>₹${Number(item.total || 0).toFixed(2)}</td>
+                    <td>${item.saveMode === "purchaseOnly" ? "Purchase Only" : "Inventory"}</td>
+                    <td>
+                        <button onclick="editPurchaseItem(${index})">Edit</button>
+                        <button class="delete-btn" onclick="deletePurchaseItem(${index})">Delete</button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        document.getElementById("subtotalBox").innerText = "₹" + subtotal.toFixed(2);
+        document.getElementById("gstBox").innerText = "₹" + gstTotal.toFixed(2);
+        document.getElementById("totalBox").innerText = "₹" + grandTotal.toFixed(2);
+        document.getElementById("itemCountBox").innerText = purchaseItems.length;
+    }
+
+    function editPurchaseItem(index) {
+        const item = purchaseItems[index];
+        if (!item) return;
+
+        editPurchaseIndex = index;
+        setValue("purchaseItemName", item.name || "");
+        setValue("purchaseCategory", item.category || "");
+        setValue("purchaseQty", item.qty || "");
+        setValue("purchasePrice", item.purchasePrice || "");
+        setValue("purchaseTaxType", item.purchaseTaxType || "withoutTax");
+        setValue("sellingPrice", item.sellingPrice || "");
+        setValue("sellingTaxType", item.sellingTaxType || "withoutTax");
+        setValue("purchaseGst", item.gst || "18");
+        setValue("purchaseUom", item.uom || "");
+        setValue("purchaseHsn", item.hsn || "");
+        setValue("purchaseSize", item.size || "");
+        setValue("purchaseWeight", item.weight || "");
+        setValue("purchaseBrand", item.brand || "");
+
+        const radio = document.querySelector(`input[name="saveItemMode"][value="${item.saveMode || "inventory"}"]`);
+        if (radio) radio.checked = true;
+
+        document.getElementById("purchaseItemBtn").innerText = "💾 Update Item";
+        window.scrollTo(0, 0);
+    }
+
+    function deletePurchaseItem(index) {
+        if (confirm("Delete this purchase item?")) {
+            purchaseItems.splice(index, 1);
+            displayPurchaseItems();
+        }
+    }
+
+    function clearPurchaseItemForm() {
+        ["purchaseItemName", "purchaseCategory", "purchaseQty", "purchasePrice", "sellingPrice", "purchaseUom", "purchaseHsn", "purchaseSize", "purchaseWeight", "purchaseBrand"].forEach(id => setValue(id, ""));
+        setValue("purchaseTaxType", "withoutTax");
+        setValue("sellingTaxType", "withoutTax");
+        setValue("purchaseGst", "18");
+
+        const inventoryRadio = document.querySelector('input[name="saveItemMode"][value="inventory"]');
+        if (inventoryRadio) inventoryRadio.checked = true;
+
+        editPurchaseIndex = "";
+        document.getElementById("purchaseItemBtn").innerText = "➕ Add Item";
+    }
+
+
+    function saveBillDocuments() {
+        const input = document.getElementById("billDocumentUpload");
+        const files = Array.from(input.files || []);
+
+        if (files.length === 0) {
+            alert("Please select at least one bill file.");
+            return;
+        }
+
+        let loaded = 0;
+
+        files.forEach(file => {
+            const reader = new FileReader();
+
+            reader.onload = function (event) {
+                billDocuments.push({
+                    id: Date.now() + Math.random().toString(16).slice(2),
+                    name: file.name,
+                    type: file.type || "application/octet-stream",
+                    size: file.size,
+                    dataUrl: event.target.result,
+                    uploadedAt: new Date().toISOString()
+                });
+
+                loaded++;
+
+                if (loaded === files.length) {
+                    localStorage.setItem("billDocuments", JSON.stringify(billDocuments));
+                    input.value = "";
+                    displayBillDocuments();
+                    alert("Bill file saved successfully.");
+                }
+            };
+
+            reader.onerror = function () {
+                alert("Could not save " + file.name + ". Please try again.");
+            };
+
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function displayBillDocuments() {
+        const list = document.getElementById("billDocumentsList");
+        if (!list) return;
+
+        const searchInput = document.getElementById("billDocumentSearch");
+        const searchText = (searchInput ? searchInput.value : "").trim().toLowerCase();
+
+        list.innerHTML = "";
+
+        if (billDocuments.length === 0) {
+            list.innerHTML = `<div class="document-card"><span>No bill files saved yet.</span></div>`;
+            return;
+        }
+
+        const filteredDocuments = billDocuments
+            .map((doc, index) => ({ doc, index }))
+            .filter(({ doc }) => (doc.name || "Bill File").toLowerCase().includes(searchText))
+            .reverse();
+
+        if (filteredDocuments.length === 0) {
+            list.innerHTML = `<div class="document-card"><span>No matching bill documents found.</span></div>`;
+            return;
+        }
+
+        filteredDocuments.forEach(({ doc, index }) => {
+            list.innerHTML += `
+                <div class="document-card">
+                    <span>${doc.name || "Bill File"}</span>
+                    <div class="document-actions">
+                        <button onclick="openBillDocument(${index})">Open</button>
+                        <button onclick="renameBillDocument(${index})">Rename</button>
+                        <button onclick="downloadBillDocument(${index})">Download</button>
+                        <button class="delete-btn" onclick="deleteBillDocument(${index})">Delete</button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function renameBillDocument(index) {
+        const doc = billDocuments[index];
+        if (!doc) return;
+
+        const oldName = doc.name || "Bill File";
+        const newName = prompt("Enter new file name:", oldName);
+
+        if (newName === null) return;
+
+        const cleanName = newName.trim();
+        if (!cleanName) {
+            alert("File name cannot be empty.");
+            return;
+        }
+
+        doc.name = cleanName;
+        doc.updatedAt = new Date().toISOString();
+        localStorage.setItem("billDocuments", JSON.stringify(billDocuments));
+        displayBillDocuments();
+    }
+
+    function downloadBillDocument(index) {
+        const doc = billDocuments[index];
+        if (!doc || !doc.dataUrl) return;
+
+        const link = document.createElement("a");
+        link.href = doc.dataUrl;
+        link.download = doc.name || "Bill File";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function openBillDocument(index) {
+        const doc = billDocuments[index];
+        if (!doc || !doc.dataUrl) return;
+
+        const win = window.open();
+        win.document.write(`
+            <title>${doc.name || "Bill File"}</title>
+            ${doc.type && doc.type.includes("pdf")
+                ? `<iframe src="${doc.dataUrl}" style="width:100%;height:100vh;border:none;"></iframe>`
+                : `<img src="${doc.dataUrl}" style="max-width:100%;height:auto;display:block;margin:auto;">`}
+        `);
+    }
+
+    function deleteBillDocument(index) {
+        if (confirm("Delete this saved bill file?")) {
+            billDocuments.splice(index, 1);
+            localStorage.setItem("billDocuments", JSON.stringify(billDocuments));
+            displayBillDocuments();
+        }
+    }
+
+    function savePurchase() {
+        if (purchaseItems.length === 0) {
+            alert("Please add at least one purchase item.");
+            return;
+        }
+
+        const supplierName = getValue("supplierName").trim();
+        const supplierPhone = getValue("supplierPhone").trim();
+        const billNo = getValue("purchaseBillNo").trim();
+        const purchaseDate = getValue("purchaseDate");
+        const supplierAddress = getValue("supplierAddress").trim();
+
+        if (!supplierName || !billNo || !purchaseDate) {
+            alert("Please fill Supplier Name, Purchase Bill No and Purchase Date.");
+            return;
+        }
+
+        const subtotal = purchaseItems.reduce((sum, item) => sum + Number(item.subtotal || 0), 0);
+        const gstTotal = purchaseItems.reduce((sum, item) => sum + Number(item.gstAmount || 0), 0);
+        const grandTotal = purchaseItems.reduce((sum, item) => sum + Number(item.total || 0), 0);
+
+        const purchaseBill = {
+            id: Date.now().toString(),
+            supplierName,
+            supplierPhone,
+            billNo,
+            purchaseDate,
+            supplierAddress,
+            items: purchaseItems,
+            subtotal,
+            gstTotal,
+            grandTotal,
+            createdAt: new Date().toISOString()
+        };
+
+        purchaseBills.push(purchaseBill);
+        localStorage.setItem("purchaseBills", JSON.stringify(purchaseBills));
+
+        purchaseItems
+            .filter(item => item.saveMode === "inventory")
+            .forEach(addOrUpdateProductStock);
+
+        localStorage.setItem("products", JSON.stringify(products));
+
+        alert("Purchase bill saved. Inventory stock updated for selected items.");
+        clearPurchaseBillForm();
+        window.location.href = "purchased-bills.html";
+    }
+
+    function addOrUpdateProductStock(item) {
+        const existingIndex = products.findIndex(product =>
+            String(product.name || "").toLowerCase() === item.name.toLowerCase() &&
+            String(product.category || "").toLowerCase() === item.category.toLowerCase() &&
+            String(product.brand || "").toLowerCase() === item.brand.toLowerCase() &&
+            String(product.size || "").toLowerCase() === item.size.toLowerCase() &&
+            String(product.uom || "").toLowerCase() === item.uom.toLowerCase()
+        );
+
+        if (existingIndex >= 0) {
+            const oldStock = Number(products[existingIndex].stock || products[existingIndex].qty || products[existingIndex].quantity || 0);
+            products[existingIndex] = {
+                ...products[existingIndex],
+                stock: oldStock + Number(item.qty || 0),
+                qty: oldStock + Number(item.qty || 0),
+                quantity: oldStock + Number(item.qty || 0),
+                purchasePrice: item.purchasePrice,
+                sellingPrice: item.sellingPrice,
+                price: item.sellingPrice,
+                gst: item.gst,
+                hsn: item.hsn,
+                uom: item.uom,
+                category: item.category,
+                brand: item.brand,
+                size: item.size,
+                weight: item.weight
+            };
+        } else {
+            products.push({
+                id: Date.now() + Math.random().toString(16).slice(2),
+                name: item.name,
+                category: item.category,
+                stock: Number(item.qty || 0),
+                qty: Number(item.qty || 0),
+                quantity: Number(item.qty || 0),
+                purchasePrice: item.purchasePrice,
+                sellingPrice: item.sellingPrice,
+                price: item.sellingPrice,
+                sellingTaxType: item.sellingTaxType,
+                purchaseTaxType: item.purchaseTaxType,
+                gst: item.gst,
+                uom: item.uom,
+                hsn: item.hsn,
+                size: item.size,
+                weight: item.weight,
+                brand: item.brand
+            });
+        }
+    }
+    const activeBusiness =
+JSON.parse(localStorage.getItem("activeBusiness")) || {};
+
+    function clearPurchaseBillForm() {
+        ["supplierName", "supplierPhone", "purchaseBillNo", "supplierAddress"].forEach(id => setValue(id, ""));
+        document.getElementById("purchaseDate").valueAsDate = new Date();
+        purchaseItems = [];
+        displayPurchaseItems();
+    }
+</script>
+
+</body>
+</html>
